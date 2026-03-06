@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测测你更像原神中的谁 - 性格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(180deg, rgba(100,149,237,0.15) 0%, transparent 100%);
+            border-bottom: 2px solid rgba(100,149,237,0.3);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #6495ed;
+            text-shadow: 0 0 20px rgba(100,149,237,0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: #a0a0a0;
+        }
+
+        .intro-screen, .result-screen {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .intro-screen h2, .result-screen h2 {
+            color: #6495ed;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .intro-screen p {
+            margin-bottom: 15px;
+            color: #c0c0c0;
+        }
+
+        .characters-intro {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .character-badge {
+            background: rgba(100,149,237,0.1);
+            border: 1px solid rgba(100,149,237,0.3);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #6495ed;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #6495ed 0%, #87ceeb 100%);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto 0;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(100,149,237,0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(100,149,237,0.6);
+        }
+
+        .quiz-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: none;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #6495ed, #87ceeb);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #6495ed;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #6495ed;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #fff;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            background: rgba(100,149,237,0.1);
+            border-color: rgba(100,149,237,0.3);
+        }
+
+        .option.selected {
+            background: rgba(100,149,237,0.2);
+            border-color: #6495ed;
+        }
+
+        .option-letter {
+            background: rgba(100,149,237,0.2);
+            color: #6495ed;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(100,149,237,0.2);
+            border: 1px solid rgba(100,149,237,0.3);
+            color: #6495ed;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(100,149,237,0.3);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-content {
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .result-character {
+            font-size: 2em;
+            color: #6495ed;
+            margin-bottom: 15px;
+        }
+
+        .result-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            background: rgba(100,149,237,0.2);
+            color: #6495ed;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .result-desc {
+            color: #c0c0c0;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .result-personality {
+            background: rgba(100,149,237,0.1);
+            border-left: 4px solid #6495ed;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .result-quote {
+            font-style: italic;
+            color: #6495ed;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        .compatibility {
+            margin: 30px 0;
+        }
+
+        .compatibility-text {
+            color: #6495ed;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .compatibility-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .compatibility-fill {
+            background: linear-gradient(90deg, #6495ed, #87ceeb);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .secondary-matches {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .secondary-matches h3 {
+            color: #6495ed;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .secondary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .secondary-name {
+            color: #c0c0c0;
+        }
+
+        .secondary-percent {
+            color: #6495ed;
+            font-weight: bold;
+        }
+
+        .result-screen {
+            display: none;
+        }
+
+        .result-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .intro-screen, .quiz-container, .result-screen {
+                padding: 25px;
+            }
+            
+            .question-text {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>测测你更像原神中的谁</h1>
+            <p>60道题目，探索你的性格与哪位原神角色最相似</p>
+        </div>
+
+        <div class="intro-screen" id="introScreen">
+            <h2>测试说明</h2>
+            <p>本测试基于《原神》游戏中的角色性格特征设计，通过60道精心设计的题目，分析你的性格特质。</p>
+            <p>测试涵盖8种性格类型：温柔治愈型、外冷内热型、洒脱自由型、傲娇嘴硬型、理性冷静型、热血直爽型、责任担当型、神秘腹黑型。</p>
+            <p>测试包含30+位原神角色，包括：钟离、魈、甘雨、胡桃、雷电将军、神里绫华、枫原万叶、温迪、纳西妲、芙宁娜等热门角色。</p>
+            
+            <div class="characters-intro">
+                <div class="character-badge">🦌 甘雨 · 温柔治愈</div>
+                <div class="character-badge">👹 魈 · 外冷内热</div>
+                <div class="character-badge">🎵 温迪 · 洒脱自由</div>
+                <div class="character-badge">⚡ 刻晴 · 傲娇嘴硬</div>
+                <div class="character-badge">📚 艾尔海森 · 理性冷静</div>
+                <div class="character-badge">🔥 胡桃 · 热血直爽</div>
+                <div class="character-badge">⚔️ 琴 · 责任担当</div>
+                <div class="character-badge">🎭 阿蕾奇诺 · 神秘腹黑</div>
+            </div>
+            
+            <p style="color: #888; font-size: 0.9em; margin-top: 20px;">预计用时：8-10分钟 | 请根据你的真实想法作答</p>
+            
+            <button class="btn" onclick="startTest()">开始测试</button>
+        </div>
+
+        <div class="quiz-container" id="quizContainer">
+            <div class="progress-text" id="progressText">题目 1 / 60</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 1.67%"></div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">问题 1</div>
+                <div class="question-text" id="questionText">加载中...</div>
+                
+                <div class="options" id="optionsContainer">
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>上一题</button>
+                <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">下一题</button>
+            </div>
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <h2>测试结果</h2>
+            
+            <div class="result-content">
+                <div class="result-icon" id="resultIcon">🌟</div>
+                <div class="result-character" id="matchedCharacter">旅行者</div>
+                
+                <div class="result-tags" id="characterTags">
+                </div>
+                
+                <div class="compatibility">
+                    <div class="compatibility-text" id="compatibilityText">性格匹配度：85%</div>
+                    <div class="compatibility-bar">
+                        <div class="compatibility-fill" id="compatibilityFill" style="width: 85%"></div>
+                    </div>
+                </div>
+                
+                <div class="result-desc" id="characterDesc">
+                    描述文本
+                </div>
+                
+                <div class="result-personality" id="characterPersonality">
+                    性格分析
+                </div>
+                
+                <div class="result-quote" id="characterQuote">
+                    「quote」
+                </div>
+                
+                <div class="secondary-matches">
+                    <h3>其他匹配角色</h3>
+                    <div id="secondaryMatches">
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="restartTest()" style="margin-top: 30px;">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 角色数据 - 基于8种性格类型
+        var characters = {
+            ganyu: {
+                name: "甘雨",
+                icon: "🦌",
+                region: "璃月",
+                element: "冰",
+                weapon: "弓",
+                type: "温柔治愈型",
+                tags: ["温柔", "尽责", "内敛", "工作狂"],
+                desc: "你是璃月港的温柔守护者，像甘雨一样善良、共情、温暖、包容。你对契约和职责极度忠诚，是团队中最可靠的存在。",
+                personality: "你像甘雨一样，虽然因身份感到格格不入，但内心柔软，渴望被接纳。工作狂属性让你总是默默付出，用行动温暖身边的人。",
+                quote: "「为了璃月，我会继续努力。」",
+                traits: { gentle: 10, responsible: 9, introvert: 8, warm: 9, calm: 6, free: 2 }
+            },
+            yoimiya: {
+                name: "宵宫",
+                icon: "🎆",
+                region: "稻妻",
+                element: "火",
+                weapon: "弓",
+                type: "温柔治愈型",
+                tags: ["乐观", "热情", "治愈", "重亲情"],
+                desc: "你是长野原的夏日烟火，像宵宫一样永远积极向上，像小太阳一样温暖。你擅长照顾他人，珍视平凡的幸福。",
+                personality: "你像宵宫一样，永远带着灿烂的笑容，用热情感染身边的每一个人。你重视家人和朋友，相信简单的快乐最珍贵。",
+                quote: "「烟花易逝，人情长存。」",
+                traits: { gentle: 9, optimistic: 10, warm: 10, responsible: 5, calm: 4, free: 7 }
+            },
+            nilou: {
+                name: "妮露",
+                icon: "💃",
+                region: "须弥",
+                element: "水",
+                weapon: "单手剑",
+                type: "温柔治愈型",
+                tags: ["天真", "热情", "善良", "执着"],
+                desc: "你是祖拜尔剧场的精灵舞者，像妮露一样心思单纯，对热爱的事物极其执着。你对朋友极其真诚，用舞蹈传递美好。",
+                personality: "你像妮露一样，保持着纯真的心灵，容易相信他人。你的热情像水一样温柔而持久，总能给人带来安慰。",
+                quote: "「让我用舞蹈，为你带来片刻的安宁。」",
+                traits: { gentle: 10, optimistic: 8, warm: 9, responsible: 4, calm: 5, free: 6 }
+            },
+            nahida: {
+                name: "纳西妲",
+                icon: "🌱",
+                region: "须弥",
+                element: "草",
+                weapon: "法器",
+                type: "温柔治愈型",
+                tags: ["聪慧", "温柔", "共情", "成熟"],
+                desc: "你是须弥的智慧之神，像纳西妲一样极度共情他人，渴望理解人类情感。虽然外表年幼，但内心成熟且有温度。",
+                personality: "你像纳西妲一样，拥有超越年龄的智慧和同理心。你做事理性且有温度，总能站在他人角度思考问题。",
+                quote: "「知识与你分享。」",
+                traits: { gentle: 10, calm: 8, warm: 9, responsible: 7, introvert: 5, free: 4 }
+            },
+            xiao: {
+                name: "魈",
+                icon: "👹",
+                region: "璃月",
+                element: "风",
+                weapon: "长柄武器",
+                type: "外冷内热型",
+                tags: ["孤僻", "隐忍", "外冷内热", "有责任感"],
+                desc: "你是守护璃月的降魔大圣，像魈一样背负业障，习惯独来独往。你不善表达情感，但会默默守护在意的人。",
+                personality: "你像魈一样，表面冷漠疏离，内心却极其温柔。对认可的人会展现最柔软的一面，用行动而非言语表达关心。",
+                quote: "「三眼五显仙人，魈，听召前来守护。」",
+                traits: { coldOutside: 10, warmInside: 9, responsible: 9, introvert: 9, calm: 7, free: 3 }
+            },
+            diluc: {
+                name: "迪卢克",
+                icon: "🦅",
+                region: "蒙德",
+                element: "火",
+                weapon: "双手剑",
+                type: "外冷内热型",
+                tags: ["外冷内热", "孤傲", "正义", "执着"],
+                desc: "你是晨曦酒庄的暗夜英雄，像迪卢克一样表面冷漠，实则嫉恶如仇。你不相信表面规则，独自守护心中的正义。",
+                personality: "你像迪卢克一样，用行动而非言语证明自己。表面高冷难以接近，但对认可的人会展现罕见的温柔一面。",
+                quote: "「在黎明到来之前，必须有人稍微照亮黑暗。」",
+                traits: { coldOutside: 9, warmInside: 8, responsible: 9, calm: 7, introvert: 7, free: 4 }
+            },
+            cyno: {
+                name: "赛诺",
+                icon: "⚖️",
+                region: "须弥",
+                element: "雷",
+                weapon: "长柄武器",
+                type: "外冷内热型",
+                tags: ["严肃", "腹黑", "冷幽默", "正义"],
+                desc: "你是教令院的大风纪官，像赛诺一样嫉恶如仇，表面严肃却喜欢讲冷笑话。对朋友极其信任，内心温暖。",
+                personality: "你像赛诺一样，表面严肃认真，内心却有着独特的幽默感。你对正义有着执着的追求，对朋友毫无保留。",
+                quote: "「以雷霆击碎黑暗！」",
+                traits: { coldOutside: 9, warmInside: 7, responsible: 9, calm: 6, introvert: 6, free: 3 }
+            },
+            neuvillette: {
+                name: "那维莱特",
+                icon: "🌊",
+                region: "枫丹",
+                element: "水",
+                weapon: "法器",
+                type: "外冷内热型",
+                tags: ["沉稳", "孤独", "温柔", "正义"],
+                desc: "你是枫丹的最高审判官，像那维莱特一样活了数百年，表面冷漠实则内心柔软。你渴望理解人类情感，重视公平。",
+                personality: "你像那维莱特一样，拥有超越常人的沉稳和孤独，但内心渴望被理解。你对公平有着极致的追求，用温柔对待世界。",
+                quote: "「我以公正之名，审判世间一切。」",
+                traits: { coldOutside: 10, warmInside: 8, responsible: 10, calm: 9, introvert: 8, free: 2 }
+            },
+            venti: {
+                name: "温迪",
+                icon: "🎵",
+                region: "蒙德",
+                element: "风",
+                weapon: "弓",
+                type: "洒脱自由型",
+                tags: ["自由", "随性", "慵懒", "通透"],
+                desc: "你是蒙德的风神巴巴托斯，像温迪一样看似散漫，实则心系众生。你讨厌束缚，喜欢喝酒唱歌，关键时刻极其可靠。",
+                personality: "你像温迪一样，追求自由胜过一切。你随性而为，看透世事却不点破，用轻松的态度面对人生的风雨。",
+                quote: "「若你困于无风之地，我将奏响高天之歌。」",
+                traits: { free: 10, calm: 7, optimistic: 9, responsible: 4, introvert: 3, warm: 6 }
+            },
+            kazuha: {
+                name: "枫原万叶",
+                icon: "🍁",
+                region: "稻妻",
+                element: "风",
+                weapon: "单手剑",
+                type: "洒脱自由型",
+                tags: ["洒脱", "豁达", "温柔", "有风骨"],
+                desc: "你是漂泊四方的浪人武士，像万叶一样看淡名利，心思细腻。面对不公敢于出手，不恋战，追求内心的平静。",
+                personality: "你像万叶一样，有着超脱世俗的豁达。你能感知自然的美好，用温柔对待世界，但内心有着坚定的风骨。",
+                quote: "「深山踏红叶，耳畔闻鹿鸣。」",
+                traits: { free: 10, calm: 8, optimistic: 7, responsible: 5, introvert: 5, warm: 7 }
+            },
+            zhongli: {
+                name: "钟离",
+                icon: "🪨",
+                region: "璃月",
+                element: "岩",
+                weapon: "长柄武器",
+                type: "洒脱自由型",
+                tags: ["沉稳", "通透", "佛系", "有历史感"],
+                desc: "你是活了千年的岩神，像钟离一样看淡世俗纷争。说话慢条斯理，注重契约与仪式感，看似慵懒实则心思缜密。",
+                personality: "你像钟离一样，有着超越时代的智慧和从容。你对世事看得通透，用佛系的态度生活，但关键时刻从不缺席。",
+                quote: "「此世群魔诸神并起，我虽无意逐鹿，却知苍生苦楚。」",
+                traits: { free: 8, calm: 10, responsible: 8, introvert: 6, warm: 5, optimistic: 6 }
+            },
+            keqing: {
+                name: "刻晴",
+                icon: "⚡",
+                region: "璃月",
+                element: "雷",
+                weapon: "单手剑",
+                type: "傲娇嘴硬型",
+                tags: ["傲娇", "上进", "务实", "急躁"],
+                desc: "你是璃月七星之一，像刻晴一样渴望证明自己。做事雷厉风行，讨厌低效，对璃月的未来有强烈的责任感。",
+                personality: "你像刻晴一样，用强硬的态度掩饰内心的认真。你渴望被认可，用行动证明自己的价值，从不轻言放弃。",
+                quote: "「剑光如我，斩尽芜杂！」",
+                traits: { tsundere: 9, responsible: 9, calm: 5, optimistic: 6, free: 4, introvert: 4 }
+            },
+            eula: {
+                name: "优菈",
+                icon: "❄️",
+                region: "蒙德",
+                element: "冰",
+                weapon: "双手剑",
+                type: "傲娇嘴硬型",
+                tags: ["傲娇", "倔强", "重荣誉", "嘴硬"],
+                desc: "你是劳伦斯家族的后裔，像优菈一样背负家族骂名。表面叛逆，实则重视骑士荣誉，对认可的人会放下身段。",
+                personality: "你像优菈一样，用傲娇掩饰内心的柔软。你重视荣誉和尊严，对亲近的人展现真实的温柔，是个可靠的伙伴。",
+                quote: "「这个仇，我记下了！」",
+                traits: { tsundere: 10, responsible: 8, calm: 6, optimistic: 5, free: 5, introvert: 6 }
+            },
+            yaeMiko: {
+                name: "八重神子",
+                icon: "⛩️",
+                region: "稻妻",
+                element: "雷",
+                weapon: "法器",
+                type: "傲娇嘴硬型",
+                tags: ["傲娇", "聪慧", "毒舌", "随性"],
+                desc: "你是鸣神大社的宫司，像八重神子一样活了数百年。喜欢捉弄人，说话一针见血，看似散漫实则掌控全局。",
+                personality: "你像八重神子一样，用毒舌和傲娇掩饰关心。你聪慧过人，喜欢掌控局面，对在意的人有着独特的表达方式。",
+                quote: "「呵呵，小家伙，你很有趣呢。」",
+                traits: { tsundere: 9, calm: 8, responsible: 6, free: 7, optimistic: 7, introvert: 4 }
+            },
+            furina: {
+                name: "芙宁娜",
+                icon: "👑",
+                region: "枫丹",
+                element: "水",
+                weapon: "法器",
+                type: "傲娇嘴硬型",
+                tags: ["傲娇", "脆弱", "正义", "表演型"],
+                desc: "你是枫丹的水神，像芙宁娜一样表面张扬，实则内心脆弱。背负着数百年的谎言，渴望被认可，本性善良。",
+                personality: "你像芙宁娜一样，用表演和傲娇掩饰内心的不安。你渴望被理解和认可，但始终保持着善良和正义的本心。",
+                quote: "「欢迎来到水的国度！」",
+                traits: { tsundere: 10, responsible: 8, calm: 4, optimistic: 6, free: 5, introvert: 3 }
+            },
+            alhaitham: {
+                name: "艾尔海森",
+                icon: "📚",
+                region: "须弥",
+                element: "草",
+                weapon: "单手剑",
+                type: "理性冷静型",
+                tags: ["理性", "慵懒", "毒舌", "通透"],
+                desc: "你是教令院的书记官，像艾尔海森一样极度理性。讨厌麻烦，做事效率至上，说话直来直去，不掩饰想法。",
+                personality: "你像艾尔海森一样，用理性分析一切。你追求效率和真理，不轻易被情感左右，但内心有着自己的原则。",
+                quote: "「知识的价值在于应用，而非炫耀。」",
+                traits: { calm: 10, responsible: 7, introvert: 7, free: 6, optimistic: 4, warm: 3 }
+            },
+            albedo: {
+                name: "阿贝多",
+                icon: "⚗️",
+                region: "蒙德",
+                element: "岩",
+                weapon: "单手剑",
+                type: "理性冷静型",
+                tags: ["理性", "冷静", "好奇", "温和"],
+                desc: "你是蒙德的炼金术士，像阿贝多一样对知识有极致追求。情感表达内敛，看似冷漠实则温柔，喜欢探索未知。",
+                personality: "你像阿贝多一样，用冷静和理性面对世界。你对未知充满好奇，用科学的态度探索一切，内心却藏着温柔。",
+                quote: "「观察世界，理解世界，这就是炼金术的真谛。」",
+                traits: { calm: 10, responsible: 7, introvert: 8, free: 5, optimistic: 5, warm: 4 }
+            },
+            yelan: {
+                name: "夜兰",
+                icon: "🌙",
+                region: "璃月",
+                element: "水",
+                weapon: "弓",
+                type: "理性冷静型",
+                tags: ["神秘", "腹黑", "聪慧", "随性"],
+                desc: "你是总务司的密探，像夜兰一样做事不按常理。说话带刺，实则内心善良，擅长布局，掌控欲强。",
+                personality: "你像夜兰一样，用神秘和理性掩饰真实的自我。你善于观察和布局，掌控全局，但内心有着自己的正义。",
+                quote: "「在黑暗中行走，才能看清真相。」",
+                traits: { calm: 9, responsible: 8, introvert: 7, free: 6, optimistic: 5, warm: 4 }
+            },
+            ayato: {
+                name: "神里绫人",
+                icon: "💧",
+                region: "稻妻",
+                element: "水",
+                weapon: "单手剑",
+                type: "理性冷静型",
+                tags: ["腹黑", "沉稳", "温柔", "有谋略"],
+                desc: "你是社奉行的家主，像绫人一样表面温和，实则心思深沉。做事滴水不漏，以家族和稻妻利益为先，对家人极度保护。",
+                personality: "你像绫人一样，用温和的外表掩饰深沉的心思。你善于谋略，为重要的人可以付出一切，是可靠的守护者。",
+                quote: "「社奉行的责任，我会一肩承担。」",
+                traits: { calm: 9, responsible: 10, introvert: 6, free: 4, optimistic: 5, warm: 6 }
+            },
+            hutao: {
+                name: "胡桃",
+                icon: "🔥",
+                region: "璃月",
+                element: "火",
+                weapon: "长柄武器",
+                type: "热血直爽型",
+                tags: ["古灵精怪", "乐观", "跳脱", "重情义"],
+                desc: "你是往生堂的堂主，像胡桃一样看似玩世不恭，实则对生死有通透理解。说话直来直去，喜欢恶作剧，但内心善良。",
+                personality: "你像胡桃一样，用古灵精怪掩饰内心的成熟。你直爽热情，重视朋友，用独特的方式表达关心。",
+                quote: "「太阳出来我晒太阳，月亮出来我晒月亮咯~」",
+                traits: { passionate: 10, optimistic: 10, free: 8, responsible: 6, calm: 3, introvert: 2 }
+            },
+            itto: {
+                name: "荒泷一斗",
+                icon: "👺",
+                region: "稻妻",
+                element: "岩",
+                weapon: "双手剑",
+                type: "热血直爽型",
+                tags: ["热血", "单纯", "讲义气", "好胜"],
+                desc: "你是荒泷派的老大，像一斗一样像个没长大的孩子。重视兄弟情，输得起也赢得起，讨厌虚伪，直来直去。",
+                personality: "你像一斗一样，用热血和直率面对世界。你单纯直接，重视义气，虽然有时冲动，但永远是可靠的伙伴。",
+                quote: "「荒泷天下独尊一斗！」",
+                traits: { passionate: 10, optimistic: 9, free: 7, responsible: 5, calm: 2, introvert: 1 }
+            },
+            tartaglia: {
+                name: "达达利亚",
+                icon: "🐳",
+                region: "至冬",
+                element: "水",
+                weapon: "长柄武器",
+                type: "热血直爽型",
+                tags: ["好战", "直率", "重亲情", "单纯"],
+                desc: "你是愚人众的执行官，像达达利亚一样热爱战斗。对家人极其温柔，做事不计后果，充满少年气。",
+                personality: "你像达达利亚一样，用热情和直率面对生活。你好胜心强，追求刺激，但对家人有着最柔软的一面。",
+                quote: "「我可是至冬国最棒的玩具销售员！」",
+                traits: { passionate: 10, optimistic: 8, free: 7, responsible: 6, calm: 3, introvert: 2 }
+            },
+            gaming: {
+                name: "嘉明",
+                icon: "🎪",
+                region: "璃月",
+                element: "火",
+                weapon: "双手剑",
+                type: "热血直爽型",
+                tags: ["热情", "直爽", "孝顺", "乐观"],
+                desc: "你是璃月戏班的成员，像嘉明一样性格像小太阳。极其孝顺，重视家人，做事积极，永远充满活力。",
+                personality: "你像嘉明一样，用热情和乐观感染身边的人。你直爽坦诚，重视家庭，永远带着正能量面对生活。",
+                quote: "「好戏开场啦！」",
+                traits: { passionate: 10, optimistic: 10, free: 6, responsible: 7, calm: 3, introvert: 2 }
+            },
+            jean: {
+                name: "琴",
+                icon: "⚔️",
+                region: "蒙德",
+                element: "风",
+                weapon: "单手剑",
+                type: "责任担当型",
+                tags: ["认真", "负责", "温柔", "有担当"],
+                desc: "你是西风骑士团的代理团长，像琴一样工作狂。对他人极度包容，对自己要求严格，偶尔会流露疲惫的一面。",
+                personality: "你像琴一样，把责任看得比一切都重。你温柔而坚定，为了守护他人可以付出一切，是最可靠的支柱。",
+                quote: "「风，回应我吧！」",
+                traits: { responsible: 10, calm: 8, warm: 7, introvert: 5, optimistic: 5, free: 2 }
+            },
+            ayaka: {
+                name: "神里绫华",
+                icon: "❄️",
+                region: "稻妻",
+                element: "冰",
+                weapon: "单手剑",
+                type: "责任担当型",
+                tags: ["优雅", "温柔", "隐忍", "有责任感"],
+                desc: "你是稻妻名门的大小姐，像绫华一样知书达理。背负家族使命，压抑自我喜好，对平民友善，渴望自由。",
+                personality: "你像绫华一样，优雅而坚韧。你为了责任可以牺牲个人喜好，但内心依然保持着对美好的向往。",
+                quote: "「请，好好地看着我。」",
+                traits: { responsible: 10, calm: 8, warm: 8, introvert: 6, optimistic: 4, free: 3 }
+            },
+            raidenShogun: {
+                name: "雷电将军",
+                icon: "⚡",
+                region: "稻妻",
+                element: "雷",
+                weapon: "长柄武器",
+                type: "责任担当型",
+                tags: ["偏执", "外冷内热", "追求永恒", "缺安全感"],
+                desc: "你是稻妻的雷神，像将军一样因失去友人而执着于永恒。表面冷漠威严，实则内心渴望理解，后期逐渐变得温和。",
+                personality: "你像雷电将军一样，为了守护可以变得偏执。你重视承诺和永恒，内心渴望被理解，是强大的守护者。",
+                quote: "「我要将你，砌进神像里。」",
+                traits: { responsible: 10, coldOutside: 9, calm: 7, introvert: 7, optimistic: 3, free: 2 }
+            },
+            wriothesley: {
+                name: "莱欧斯利",
+                icon: "🦁",
+                region: "枫丹",
+                element: "冰",
+                weapon: "长柄武器",
+                type: "责任担当型",
+                tags: ["腹黑", "温柔", "有谋略", "护短"],
+                desc: "你是梅洛彼得堡的管理者，像莱欧斯利一样表面冷漠，实则极其护短。做事有自己的准则，重视公平。",
+                personality: "你像莱欧斯利一样，用冷静的外表掩饰温柔的心。你有自己的原则和底线，对认可的人全力保护。",
+                quote: "「在我的地盘，就要遵守我的规则。」",
+                traits: { responsible: 10, calm: 8, warm: 6, introvert: 6, optimistic: 4, free: 3 }
+            },
+            arlecchino: {
+                name: "阿蕾奇诺",
+                icon: "🎭",
+                region: "至冬",
+                element: "火",
+                weapon: "法器",
+                type: "神秘腹黑型",
+                tags: ["腹黑", "威严", "偏执", "有母爱"],
+                desc: "你是愚人众的执行官，像阿蕾奇诺一样表面冷酷，实则对壁炉之家的孩子充满母爱。做事狠辣，有自己的底线。",
+                personality: "你像阿蕾奇诺一样，用神秘和威严掩饰内心的柔软。你有强大的掌控力，对在意的人有着独特的保护方式。",
+                quote: "「孩子们，该回家了。」",
+                traits: { mysterious: 10, calm: 8, responsible: 9, introvert: 7, optimistic: 3, free: 4 }
+            },
+            baizhu: {
+                name: "白术",
+                icon: "🌿",
+                region: "璃月",
+                element: "草",
+                weapon: "法器",
+                type: "神秘腹黑型",
+                tags: ["温柔", "腹黑", "细心", "有责任感"],
+                desc: "你是不卜庐的主人，像白术一样表面温和，实则心思缜密。对病人极度负责，有自己的行事准则，隐藏着秘密。",
+                personality: "你像白术一样，用温柔的外表掩饰深沉的心思。你对在乎的事物极其执着，有着不为人知的秘密和坚持。",
+                quote: "「医者仁心，但也要有医者的手段。」",
+                traits: { mysterious: 9, calm: 9, responsible: 8, warm: 6, introvert: 6, optimistic: 4 }
+            },
+            wanderer: {
+                name: "流浪者",
+                icon: "🌪️",
+                region: "须弥",
+                element: "风",
+                weapon: "法器",
+                type: "神秘腹黑型",
+                tags: ["傲娇", "叛逆", "缺爱", "嘴硬心软"],
+                desc: "你曾是愚人众的执行官，像流浪者一样内心缺爱且敏感。前期偏执易怒，后期逐渐找回自我，对认可的人会放下防备。",
+                personality: "你像流浪者一样，用叛逆和毒舌掩饰内心的脆弱。你渴望被接纳，经历风雨后逐渐找到真正的自己。",
+                quote: "「哈？就凭你也想命令我？」",
+                traits: { mysterious: 8, tsundere: 9, calm: 5, responsible: 4, introvert: 7, optimistic: 3 }
+            },
+            lynette: {
+                name: "琳妮特",
+                icon: "🐱",
+                region: "枫丹",
+                element: "风",
+                weapon: "单手剑",
+                type: "神秘腹黑型",
+                tags: ["冷静", "寡言", "忠诚", "温柔"],
+                desc: "你是林尼的妹妹，像琳妮特一样话少但行动力强。对林尼极度忠诚，偶尔会流露可爱的一面，内心细腻。",
+                personality: "你像琳妮特一样，用冷静和沉默掩饰内心的丰富。你不善言辞，但用行动表达一切，是值得信赖的伙伴。",
+                quote: "「......（点头）」",
+                traits: { mysterious: 8, calm: 9, responsible: 7, introvert: 9, optimistic: 4, free: 4 }
+            },
+            traveler: {
+                name: "旅行者",
+                icon: "🌟",
+                region: "无（提瓦特外来者）",
+                element: "多元素",
+                weapon: "单手剑",
+                type: "万能型",
+                tags: ["冷静", "勇敢", "重情义", "有探索欲"],
+                desc: "你是穿越星海的外来者，像旅行者一样冷静、勇敢、重情义。对外人保持警惕，对同伴极度信任，目标明确，行动力强。",
+                personality: "你像旅行者一样，拥有适应各种环境的能力。你重视同伴，勇敢面对困境，为了目标可以跨越一切阻碍。",
+                quote: "「我们终将重逢。」",
+                traits: { responsible: 7, calm: 7, warm: 7, optimistic: 7, free: 6, introvert: 4 }
+            }
+        };
+
+        // 60道测试题目
+        var questions = [
+            {
+                text: "当你遇到困难时，你更倾向于？",
+                options: [
+                    { text: "自己默默承受，不想麻烦别人", traits: { coldOutside: 3, introvert: 2 } },
+                    { text: "找信任的人倾诉", traits: { warm: 2, responsible: 1 } },
+                    { text: "用行动解决问题", traits: { passionate: 2, responsible: 2 } },
+                    { text: "冷静分析，寻找最佳方案", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "在朋友眼中，你是一个怎样的人？",
+                options: [
+                    { text: "温柔体贴，总是照顾他人", traits: { gentle: 3, warm: 2 } },
+                    { text: "表面冷淡，实则关心大家", traits: { coldOutside: 3, warmInside: 2 } },
+                    { text: "直率热情，有什么说什么", traits: { passionate: 3, free: 1 } },
+                    { text: "沉稳可靠，让人有安全感", traits: { calm: 3, responsible: 2 } }
+                ]
+            },
+            {
+                text: "当你喜欢一个人时，你会？",
+                options: [
+                    { text: "默默守护，用行动表达", traits: { gentle: 2, warmInside: 2 } },
+                    { text: "直接告诉对方", traits: { passionate: 3, free: 1 } },
+                    { text: "用傲娇的方式掩饰", traits: { tsundere: 3, coldOutside: 1 } },
+                    { text: "理性分析是否合适", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "你表达关心的方式通常是？",
+                options: [
+                    { text: "温柔的话语和陪伴", traits: { gentle: 3, warm: 2 } },
+                    { text: "默默做好一切", traits: { responsible: 3, warmInside: 2 } },
+                    { text: "开玩笑或恶作剧", traits: { passionate: 2, free: 2 } },
+                    { text: "用实际行动帮助", traits: { responsible: 3, calm: 1 } }
+                ]
+            },
+            {
+                text: "当别人误解你时，你会？",
+                options: [
+                    { text: "耐心解释，不想产生隔阂", traits: { gentle: 2, warm: 2 } },
+                    { text: "懒得解释，用行动证明", traits: { coldOutside: 3, responsible: 1 } },
+                    { text: "直接怼回去", traits: { passionate: 3, tsundere: 1 } },
+                    { text: "冷静分析原因", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "你在感情中更看重？",
+                options: [
+                    { text: "彼此的陪伴和理解", traits: { gentle: 3, warm: 2 } },
+                    { text: "对方的行动而非言语", traits: { warmInside: 3, responsible: 1 } },
+                    { text: "激情和新鲜感", traits: { passionate: 3, free: 2 } },
+                    { text: "稳定和安全感", traits: { calm: 2, responsible: 3 } }
+                ]
+            },
+            {
+                text: "你如何处理负面情绪？",
+                options: [
+                    { text: "自己消化，不想影响他人", traits: { introvert: 3, coldOutside: 1 } },
+                    { text: "找朋友倾诉", traits: { warm: 2, free: 1 } },
+                    { text: "通过运动或娱乐发泄", traits: { passionate: 3, optimistic: 1 } },
+                    { text: "理性分析原因，寻找解决办法", traits: { calm: 3, responsible: 1 } }
+                ]
+            },
+            {
+                text: "在团队中，你通常扮演什么角色？",
+                options: [
+                    { text: "照顾大家的暖心担当", traits: { gentle: 3, warm: 2 } },
+                    { text: "默默付出的后盾", traits: { responsible: 3, warmInside: 2 } },
+                    { text: "活跃气氛的气氛担当", traits: { passionate: 3, optimistic: 2 } },
+                    { text: "出谋划策的智囊", traits: { calm: 3, mysterious: 2 } }
+                ]
+            },
+            {
+                text: "你更向往的生活方式是？",
+                options: [
+                    { text: "平淡安稳，岁月静好", traits: { gentle: 2, calm: 2 } },
+                    { text: "自由自在，无拘无束", traits: { free: 3, optimistic: 1 } },
+                    { text: "充满挑战和冒险", traits: { passionate: 3, free: 2 } },
+                    { text: "有规律，有计划", traits: { responsible: 3, calm: 2 } }
+                ]
+            },
+            {
+                text: "周末你更喜欢？",
+                options: [
+                    { text: "在家看书或休息", traits: { introvert: 3, calm: 2 } },
+                    { text: "和朋友出去玩", traits: { warm: 2, free: 2 } },
+                    { text: "尝试新事物", traits: { passionate: 3, optimistic: 1 } },
+                    { text: "完成计划好的事情", traits: { responsible: 3, calm: 1 } }
+                ]
+            },
+            {
+                text: "面对规则，你的态度是？",
+                options: [
+                    { text: "理解后遵守", traits: { gentle: 2, responsible: 2 } },
+                    { text: "讨厌被束缚", traits: { free: 3, passionate: 1 } },
+                    { text: "看情况灵活处理", traits: { calm: 2, free: 2 } },
+                    { text: "严格遵守", traits: { responsible: 3, calm: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待金钱？",
+                options: [
+                    { text: "够用就好", traits: { gentle: 2, free: 2 } },
+                    { text: "追求财富自由", traits: { passionate: 2, responsible: 2 } },
+                    { text: "用来享受生活", traits: { optimistic: 2, free: 2 } },
+                    { text: "理性规划，合理使用", traits: { calm: 3, responsible: 2 } }
+                ]
+            },
+            {
+                text: "你理想中的旅行是？",
+                options: [
+                    { text: "安静的自然风光", traits: { gentle: 2, introvert: 2 } },
+                    { text: "说走就走的冒险", traits: { free: 3, passionate: 2 } },
+                    { text: "文化历史之旅", traits: { calm: 2, responsible: 1 } },
+                    { text: "和好友一起的欢乐之旅", traits: { warm: 3, optimistic: 2 } }
+                ]
+            },
+            {
+                text: "你更喜欢哪种天气？",
+                options: [
+                    { text: "晴朗温暖的阳光", traits: { gentle: 2, optimistic: 2 } },
+                    { text: "自由奔放的风", traits: { free: 3, calm: 1 } },
+                    { text: "激情四射的雷雨", traits: { passionate: 3, mysterious: 1 } },
+                    { text: "静谧的雪夜", traits: { calm: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你对未来的态度是？",
+                options: [
+                    { text: "顺其自然，活在当下", traits: { free: 3, gentle: 1 } },
+                    { text: "充满期待，积极规划", traits: { optimistic: 3, responsible: 2 } },
+                    { text: "谨慎规划，稳步前进", traits: { calm: 3, responsible: 2 } },
+                    { text: "充满好奇，想要探索", traits: { passionate: 2, free: 2 } }
+                ]
+            },
+            {
+                text: "你更喜欢哪种居住环境？",
+                options: [
+                    { text: "温馨舒适的小窝", traits: { gentle: 3, warm: 2 } },
+                    { text: "开阔自由的空间", traits: { free: 3, optimistic: 1 } },
+                    { text: "整洁有序的居所", traits: { responsible: 3, calm: 2 } },
+                    { text: "充满个性的布置", traits: { passionate: 2, mysterious: 2 } }
+                ]
+            },
+            {
+                text: "面对问题，你通常会？",
+                options: [
+                    { text: "凭直觉行动", traits: { passionate: 3, free: 1 } },
+                    { text: "冷静分析后再决定", traits: { calm: 3, responsible: 2 } },
+                    { text: "听取他人意见", traits: { gentle: 2, warm: 2 } },
+                    { text: "按自己的方式处理", traits: { mysterious: 2, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你做事的风格是？",
+                options: [
+                    { text: "雷厉风行，说做就做", traits: { passionate: 3, responsible: 1 } },
+                    { text: "深思熟虑，稳扎稳打", traits: { calm: 3, responsible: 2 } },
+                    { text: "看心情而定", traits: { free: 3, optimistic: 1 } },
+                    { text: "有计划地执行", traits: { responsible: 3, calm: 2 } }
+                ]
+            },
+            {
+                text: "当计划突然改变时，你会？",
+                options: [
+                    { text: "有点慌乱，但努力适应", traits: { gentle: 2, responsible: 1 } },
+                    { text: "灵活调整，随机应变", traits: { free: 3, calm: 1 } },
+                    { text: "感到不爽，但接受现实", traits: { tsundere: 2, passionate: 1 } },
+                    { text: "迅速制定新计划", traits: { calm: 2, responsible: 2 } }
+                ]
+            },
+            {
+                text: "你更信任？",
+                options: [
+                    { text: "自己的直觉", traits: { passionate: 2, free: 2 } },
+                    { text: "理性分析", traits: { calm: 3, responsible: 1 } },
+                    { text: "他人的经验", traits: { gentle: 2, warm: 1 } },
+                    { text: "实际的证据", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "面对挑战，你的第一反应是？",
+                options: [
+                    { text: "兴奋，想要尝试", traits: { passionate: 3, optimistic: 2 } },
+                    { text: "评估风险和收益", traits: { calm: 3, responsible: 2 } },
+                    { text: "寻求他人帮助", traits: { gentle: 2, warm: 2 } },
+                    { text: "观察后再决定", traits: { mysterious: 2, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你如何处理冲突？",
+                options: [
+                    { text: "主动调解，寻求和解", traits: { gentle: 3, warm: 2 } },
+                    { text: "直接面对，解决问题", traits: { passionate: 3, responsible: 1 } },
+                    { text: "冷静分析，理性沟通", traits: { calm: 3, responsible: 2 } },
+                    { text: "保持距离，避免卷入", traits: { introvert: 3, coldOutside: 1 } }
+                ]
+            },
+            {
+                text: "你更重视？",
+                options: [
+                    { text: "过程中的体验", traits: { free: 3, gentle: 1 } },
+                    { text: "最终的结果", traits: { responsible: 3, calm: 1 } },
+                    { text: "和他人的关系", traits: { warm: 3, gentle: 2 } },
+                    { text: "个人的成长", traits: { passionate: 2, responsible: 2 } }
+                ]
+            },
+            {
+                text: "面对失败，你会？",
+                options: [
+                    { text: "难过一段时间，然后振作", traits: { gentle: 2, optimistic: 2 } },
+                    { text: "不服输，下次一定要成功", traits: { passionate: 3, tsundere: 1 } },
+                    { text: "分析原因，吸取教训", traits: { calm: 3, responsible: 2 } },
+                    { text: "看淡得失，继续前进", traits: { free: 3, calm: 1 } }
+                ]
+            },
+            {
+                text: "在社交场合，你通常是？",
+                options: [
+                    { text: "主动和人交流", traits: { warm: 3, optimistic: 2 } },
+                    { text: "等待别人来找你", traits: { introvert: 3, coldOutside: 1 } },
+                    { text: "和熟悉的人在一起", traits: { warmInside: 3, introvert: 1 } },
+                    { text: "观察周围的一切", traits: { mysterious: 2, calm: 2 } }
+                ]
+            },
+            {
+                text: "你更喜欢哪种朋友关系？",
+                options: [
+                    { text: "亲密无间，无话不谈", traits: { warm: 3, gentle: 2 } },
+                    { text: "君子之交淡如水", traits: { calm: 2, introvert: 2 } },
+                    { text: "一起疯一起玩", traits: { passionate: 3, free: 2 } },
+                    { text: "志同道合，互相成就", traits: { responsible: 3, calm: 1 } }
+                ]
+            },
+            {
+                text: "当朋友犯错时，你会？",
+                options: [
+                    { text: "温柔地指出", traits: { gentle: 3, warm: 2 } },
+                    { text: "直接批评", traits: { passionate: 2, tsundere: 2 } },
+                    { text: "理性分析原因", traits: { calm: 3, responsible: 1 } },
+                    { text: "默默包容", traits: { warmInside: 3, gentle: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待陌生人？",
+                options: [
+                    { text: "保持警惕", traits: { coldOutside: 2, mysterious: 2 } },
+                    { text: "友善对待", traits: { gentle: 3, warm: 2 } },
+                    { text: "看情况", traits: { calm: 2, free: 1 } },
+                    { text: "不感兴趣", traits: { introvert: 3, coldOutside: 1 } }
+                ]
+            },
+            {
+                text: "在团队中，你更在意？",
+                options: [
+                    { text: "团队的和谐", traits: { gentle: 3, warm: 2 } },
+                    { text: "任务的完成", traits: { responsible: 3, calm: 1 } },
+                    { text: "个人的表现", traits: { passionate: 2, tsundere: 1 } },
+                    { text: "自己的感受", traits: { free: 2, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你如何维持友谊？",
+                options: [
+                    { text: "经常联系，分享生活", traits: { warm: 3, gentle: 1 } },
+                    { text: "关键时刻出现", traits: { warmInside: 3, responsible: 2 } },
+                    { text: "一起经历冒险", traits: { passionate: 3, free: 2 } },
+                    { text: "尊重彼此的空间", traits: { calm: 2, introvert: 2 } }
+                ]
+            },
+            {
+                text: "当朋友需要帮助时，你会？",
+                options: [
+                    { text: "第一时间赶到", traits: { responsible: 3, warm: 2 } },
+                    { text: "先了解情况", traits: { calm: 3, responsible: 1 } },
+                    { text: "提供情感支持", traits: { gentle: 3, warm: 2 } },
+                    { text: "给出实际建议", traits: { calm: 2, mysterious: 2 } }
+                ]
+            },
+            {
+                text: "你更欣赏哪种人？",
+                options: [
+                    { text: "温柔善良的人", traits: { gentle: 3, warm: 2 } },
+                    { text: "直率真诚的人", traits: { passionate: 3, free: 1 } },
+                    { text: "聪明理性的人", traits: { calm: 3, responsible: 1 } },
+                    { text: "神秘有趣的人", traits: { mysterious: 3, introvert: 1 } }
+                ]
+            },
+            {
+                text: "你认为最重要的是？",
+                options: [
+                    { text: "家人和朋友", traits: { warm: 3, responsible: 2 } },
+                    { text: "自由和理想", traits: { free: 3, passionate: 2 } },
+                    { text: "责任和使命", traits: { responsible: 3, calm: 2 } },
+                    { text: "内心的平静", traits: { gentle: 2, calm: 3 } }
+                ]
+            },
+            {
+                text: "你如何看待成功？",
+                options: [
+                    { text: "实现自己的目标", traits: { passionate: 3, responsible: 1 } },
+                    { text: "获得他人的认可", traits: { warm: 2, tsundere: 2 } },
+                    { text: "内心的满足", traits: { gentle: 2, calm: 2 } },
+                    { text: "对社会的贡献", traits: { responsible: 3, warm: 1 } }
+                ]
+            },
+            {
+                text: "面对不公平的事，你会？",
+                options: [
+                    { text: "站出来维护正义", traits: { passionate: 3, responsible: 2 } },
+                    { text: "理性地寻求解决办法", traits: { calm: 3, responsible: 2 } },
+                    { text: "安慰受影响的人", traits: { gentle: 3, warm: 2 } },
+                    { text: "观察形势，伺机而动", traits: { mysterious: 2, calm: 2 } }
+                ]
+            },
+            {
+                text: "你更相信？",
+                options: [
+                    { text: "人性的善良", traits: { gentle: 3, optimistic: 2 } },
+                    { text: "实力和能力", traits: { passionate: 2, responsible: 3 } },
+                    { text: "命运和缘分", traits: { free: 2, calm: 2 } },
+                    { text: "自己的判断", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "你愿意为了什么付出一切？",
+                options: [
+                    { text: "所爱的人", traits: { warm: 3, responsible: 2 } },
+                    { text: "理想和信念", traits: { passionate: 3, free: 2 } },
+                    { text: "责任和使命", traits: { responsible: 3, calm: 2 } },
+                    { text: "内心的追求", traits: { gentle: 2, free: 3 } }
+                ]
+            },
+            {
+                text: "你如何看待过去？",
+                options: [
+                    { text: "珍贵的回忆", traits: { gentle: 3, warm: 2 } },
+                    { text: "成长的经历", traits: { responsible: 2, calm: 2 } },
+                    { text: "不必留恋", traits: { free: 3, optimistic: 2 } },
+                    { text: "需要铭记的教训", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "你希望别人记住你的什么？",
+                options: [
+                    { text: "温柔和善良", traits: { gentle: 3, warm: 2 } },
+                    { text: "能力和成就", traits: { responsible: 3, passionate: 1 } },
+                    { text: "独特和有趣", traits: { free: 3, mysterious: 2 } },
+                    { text: "可靠和值得信赖", traits: { responsible: 3, calm: 2 } }
+                ]
+            },
+            {
+                text: "面对诱惑，你会？",
+                options: [
+                    { text: "坚守原则", traits: { responsible: 3, calm: 2 } },
+                    { text: "看情况决定", traits: { free: 2, calm: 2 } },
+                    { text: "跟随内心", traits: { passionate: 3, free: 2 } },
+                    { text: "理性分析利弊", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "你觉得自己更像哪种动物？",
+                options: [
+                    { text: "温顺的鹿", traits: { gentle: 3, warm: 2 } },
+                    { text: "孤傲的狼", traits: { coldOutside: 3, warmInside: 2 } },
+                    { text: "自由的鹰", traits: { free: 3, passionate: 2 } },
+                    { text: "沉稳的熊", traits: { calm: 3, responsible: 2 } }
+                ]
+            },
+            {
+                text: "你的口头禅更可能是？",
+                options: [
+                    { text: "没关系，我来帮你", traits: { gentle: 3, responsible: 2 } },
+                    { text: "随便你，我无所谓", traits: { free: 3, coldOutside: 1 } },
+                    { text: "这有什么难的", traits: { passionate: 3, tsundere: 1 } },
+                    { text: "让我想想", traits: { calm: 3, responsible: 1 } }
+                ]
+            },
+            {
+                text: "你更喜欢哪种颜色？",
+                options: [
+                    { text: "温暖的粉色或黄色", traits: { gentle: 3, optimistic: 2 } },
+                    { text: "冷静的蓝色或绿色", traits: { calm: 3, introvert: 1 } },
+                    { text: "热情的红色或橙色", traits: { passionate: 3, optimistic: 2 } },
+                    { text: "神秘的紫色或黑色", traits: { mysterious: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你觉得自己最大的优点是？",
+                options: [
+                    { text: "善解人意", traits: { gentle: 3, warm: 2 } },
+                    { text: "独立自主", traits: { free: 3, responsible: 1 } },
+                    { text: "热情开朗", traits: { passionate: 3, optimistic: 2 } },
+                    { text: "冷静理智", traits: { calm: 3, responsible: 2 } }
+                ]
+            },
+            {
+                text: "你最大的缺点是？",
+                options: [
+                    { text: "太过在意他人感受", traits: { gentle: 3, introvert: 1 } },
+                    { text: "有时过于固执", traits: { tsundere: 2, responsible: 2 } },
+                    { text: "容易冲动", traits: { passionate: 3, free: 1 } },
+                    { text: "不善表达情感", traits: { coldOutside: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你更向往哪种自然景象？",
+                options: [
+                    { text: "温暖的春日花海", traits: { gentle: 3, optimistic: 2 } },
+                    { text: "辽阔的星空", traits: { free: 3, calm: 2 } },
+                    { text: "壮丽的山川", traits: { passionate: 3, responsible: 1 } },
+                    { text: "静谧的深海", traits: { calm: 3, mysterious: 2 } }
+                ]
+            },
+            {
+                text: "你更喜欢哪个季节？",
+                options: [
+                    { text: "春天 - 生机勃勃", traits: { gentle: 2, optimistic: 3 } },
+                    { text: "夏天 - 热情奔放", traits: { passionate: 3, free: 2 } },
+                    { text: "秋天 - 沉稳收获", traits: { calm: 3, responsible: 2 } },
+                    { text: "冬天 - 静谧纯净", traits: { introvert: 3, coldOutside: 2 } }
+                ]
+            },
+            {
+                text: "你觉得自己像哪种饮品？",
+                options: [
+                    { text: "温暖的茶", traits: { gentle: 3, calm: 2 } },
+                    { text: "清爽的果汁", traits: { optimistic: 3, free: 2 } },
+                    { text: "浓烈的咖啡", traits: { passionate: 3, responsible: 1 } },
+                    { text: "清冽的水", traits: { calm: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "如果明天是世界末日，你会？",
+                options: [
+                    { text: "和爱的人在一起", traits: { warm: 3, responsible: 2 } },
+                    { text: "做一直想做的事", traits: { free: 3, passionate: 2 } },
+                    { text: "保持冷静，寻找生机", traits: { calm: 3, responsible: 2 } },
+                    { text: "独自思考人生", traits: { introvert: 3, mysterious: 2 } }
+                ]
+            },
+            {
+                text: "当你获得超能力，你会？",
+                options: [
+                    { text: "帮助他人", traits: { gentle: 3, responsible: 2 } },
+                    { text: "追求自由", traits: { free: 3, passionate: 2 } },
+                    { text: "改变世界", traits: { responsible: 3, passionate: 2 } },
+                    { text: "隐藏起来", traits: { mysterious: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "在陌生的环境中，你会？",
+                options: [
+                    { text: "主动认识新朋友", traits: { warm: 3, optimistic: 2 } },
+                    { text: "观察适应环境", traits: { calm: 3, mysterious: 2 } },
+                    { text: "保持自己的节奏", traits: { free: 3, introvert: 1 } },
+                    { text: "寻找可靠的人", traits: { responsible: 2, warmInside: 2 } }
+                ]
+            },
+            {
+                text: "当你被误解时，你会？",
+                options: [
+                    { text: "耐心解释", traits: { gentle: 3, responsible: 1 } },
+                    { text: "用行动证明", traits: { warmInside: 3, responsible: 2 } },
+                    { text: "不屑一顾", traits: { tsundere: 3, coldOutside: 2 } },
+                    { text: "分析误解的原因", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "面对强大的对手，你会？",
+                options: [
+                    { text: "勇敢挑战", traits: { passionate: 3, responsible: 1 } },
+                    { text: "寻找弱点", traits: { calm: 3, mysterious: 2 } },
+                    { text: "寻求合作", traits: { gentle: 2, warm: 2 } },
+                    { text: "暂时避让", traits: { free: 2, introvert: 2 } }
+                ]
+            },
+            {
+                text: "当你发现朋友的秘密，你会？",
+                options: [
+                    { text: "保守秘密，等待时机", traits: { warmInside: 3, responsible: 2 } },
+                    { text: "直接询问", traits: { passionate: 3, free: 1 } },
+                    { text: "装作不知道", traits: { calm: 2, mysterious: 2 } },
+                    { text: "关心对方是否需要帮助", traits: { gentle: 3, warm: 2 } }
+                ]
+            },
+            {
+                text: "如果可以选择，你想成为？",
+                options: [
+                    { text: "守护他人的骑士", traits: { responsible: 3, warm: 2 } },
+                    { text: "自由冒险的旅人", traits: { free: 3, passionate: 2 } },
+                    { text: "智慧的贤者", traits: { calm: 3, responsible: 2 } },
+                    { text: "神秘的隐者", traits: { mysterious: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "面对离别，你会？",
+                options: [
+                    { text: "珍惜最后的时光", traits: { gentle: 3, warm: 2 } },
+                    { text: "潇洒告别", traits: { free: 3, optimistic: 2 } },
+                    { text: "承诺再次相见", traits: { responsible: 3, warmInside: 2 } },
+                    { text: "默默祝福", traits: { calm: 2, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你内心最渴望的是？",
+                options: [
+                    { text: "被理解和接纳", traits: { gentle: 3, warmInside: 2 } },
+                    { text: "自由和冒险", traits: { free: 3, passionate: 2 } },
+                    { text: "成就和认可", traits: { responsible: 3, tsundere: 1 } },
+                    { text: "内心的平静", traits: { calm: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你最害怕失去什么？",
+                options: [
+                    { text: "重要的人", traits: { warm: 3, responsible: 2 } },
+                    { text: "自由和独立", traits: { free: 3, passionate: 1 } },
+                    { text: "自我价值", traits: { responsible: 3, tsundere: 2 } },
+                    { text: "内心的安宁", traits: { calm: 3, gentle: 2 } }
+                ]
+            },
+            {
+                text: "你的理想自我是？",
+                options: [
+                    { text: "温柔而坚强", traits: { gentle: 3, responsible: 2 } },
+                    { text: "自由而无畏", traits: { free: 3, passionate: 2 } },
+                    { text: "理性而睿智", traits: { calm: 3, responsible: 2 } },
+                    { text: "独特而神秘", traits: { mysterious: 3, introvert: 2 } }
+                ]
+            },
+            {
+                text: "你如何看待自己的缺点？",
+                options: [
+                    { text: "接纳并改进", traits: { gentle: 2, responsible: 3 } },
+                    { text: "不在乎别人的看法", traits: { free: 3, optimistic: 2 } },
+                    { text: "努力隐藏", traits: { tsundere: 2, coldOutside: 2 } },
+                    { text: "理性分析成因", traits: { calm: 3, mysterious: 1 } }
+                ]
+            },
+            {
+                text: "你最羡慕别人的什么？",
+                options: [
+                    { text: "无忧无虑的性格", traits: { free: 3, optimistic: 2 } },
+                    { text: "强大的能力", traits: { responsible: 3, passionate: 2 } },
+                    { text: "温柔的气质", traits: { gentle: 3, warm: 2 } },
+                    { text: "独特的魅力", traits: { mysterious: 3, free: 1 } }
+                ]
+            },
+            {
+                text: "如果可以改变一件事，你会选择？",
+                options: [
+                    { text: "过去的某个决定", traits: { responsible: 2, calm: 2 } },
+                    { text: "现在的环境", traits: { free: 3, passionate: 1 } },
+                    { text: "自己的某个特质", traits: { gentle: 2, responsible: 2 } },
+                    { text: "什么也不想改变", traits: { calm: 3, free: 2 } }
+                ]
+            },
+            {
+                text: "你觉得自己最大的成长是？",
+                options: [
+                    { text: "学会了关心他人", traits: { gentle: 3, warm: 2 } },
+                    { text: "变得更加独立", traits: { free: 3, responsible: 2 } },
+                    { text: "能够控制情绪", traits: { calm: 3, responsible: 2 } },
+                    { text: "接受了自己的独特", traits: { mysterious: 3, free: 2 } }
+                ]
+            },
+            {
+                text: "你对未来的自己有什么期待？",
+                options: [
+                    { text: "成为一个温暖的人", traits: { gentle: 3, warm: 3 } },
+                    { text: "实现自己的梦想", traits: { passionate: 3, responsible: 2 } },
+                    { text: "保持内心的平静", traits: { calm: 3, free: 2 } },
+                    { text: "继续探索未知", traits: { mysterious: 3, passionate: 2 } }
+                ]
+            }
+        ];
+
+        var currentQuestion = 0;
+        var answers = {};
+        var characterScores = {};
+
+        function initScores() {
+            characterScores = {};
+            for (var key in characters) {
+                characterScores[key] = 0;
+            }
+        }
+
+        function startTest() {
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            currentQuestion = 0;
+            answers = {};
+            initScores();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            var question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = '问题 ' + (currentQuestion + 1);
+            document.getElementById('questionText').textContent = question.text;
+            document.getElementById('progressText').textContent = '题目 ' + (currentQuestion + 1) + ' / ' + questions.length;
+            document.getElementById('progressFill').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+
+            var optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            var letters = ['A', 'B', 'C', 'D'];
+
+            question.options.forEach(function(option, index) {
+                var optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (answers[currentQuestion] === index) {
+                    optionDiv.classList.add('selected');
+                }
+                optionDiv.innerHTML = '<div class="option-letter">' + letters[index] + '</div><div>' + option.text + '</div>';
+                optionDiv.onclick = function() {
+                    selectOption(index);
+                };
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? '查看结果' : '下一题';
+        }
+
+        function selectOption(index) {
+            answers[currentQuestion] = index;
+            var options = document.querySelectorAll('.option');
+            options.forEach(function(opt, i) {
+                if (i === index) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+            
+            if (currentQuestion < questions.length - 1) {
+                setTimeout(function() {
+                    currentQuestion++;
+                    loadQuestion();
+                }, 500);
+            } else {
+                setTimeout(function() {
+                    calculateResult();
+                }, 500);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === undefined) {
+                alert('请先选择一个答案！');
+                return;
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function calculateResult() {
+            initScores();
+            
+            for (var i = 0; i < questions.length; i++) {
+                if (answers[i] === undefined) {
+                    alert('请回答所有问题！');
+                    currentQuestion = i;
+                    loadQuestion();
+                    return;
+                }
+            }
+            
+            for (var i = 0; i < questions.length; i++) {
+                var question = questions[i];
+                var selectedOption = question.options[answers[i]];
+                
+                for (var charKey in characters) {
+                    var character = characters[charKey];
+                    var score = 0;
+                    
+                    for (var trait in selectedOption.traits) {
+                        if (character.traits[trait]) {
+                            score += selectedOption.traits[trait] * (character.traits[trait] / 10);
+                        }
+                    }
+                    
+                    characterScores[charKey] += score;
+                }
+            }
+
+            var maxScore = 0;
+            var matchedCharacter = '';
+            for (var key in characterScores) {
+                if (characterScores[key] > maxScore) {
+                    maxScore = characterScores[key];
+                    matchedCharacter = key;
+                }
+            }
+
+            showResult(matchedCharacter, maxScore);
+        }
+
+        function showResult(matchedKey, maxScore) {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('resultScreen').classList.add('active');
+
+            var character = characters[matchedKey];
+            document.getElementById('resultIcon').textContent = character.icon;
+            document.getElementById('matchedCharacter').textContent = character.name;
+            
+            var tagsContainer = document.getElementById('characterTags');
+            tagsContainer.innerHTML = '';
+            character.tags.forEach(function(tag) {
+                var tagSpan = document.createElement('span');
+                tagSpan.className = 'tag';
+                tagSpan.textContent = tag;
+                tagsContainer.appendChild(tagSpan);
+            });
+
+            document.getElementById('characterDesc').textContent = character.desc;
+            document.getElementById('characterPersonality').textContent = character.personality;
+            document.getElementById('characterQuote').textContent = character.quote;
+
+            var totalPossible = 180;
+            var percentage = Math.round((maxScore / totalPossible) * 100);
+            if (percentage > 100) percentage = 100;
+            document.getElementById('compatibilityText').textContent = '性格匹配度：' + percentage + '%';
+            document.getElementById('compatibilityFill').style.width = percentage + '%';
+
+            var secondaryMatches = document.getElementById('secondaryMatches');
+            secondaryMatches.innerHTML = '';
+
+            var sortedCharacters = Object.keys(characterScores).sort(function(a, b) {
+                return characterScores[b] - characterScores[a];
+            });
+
+            sortedCharacters.forEach(function(key) {
+                var char = characters[key];
+                var score = characterScores[key];
+                var percent = Math.round((score / totalPossible) * 100);
+                if (percent > 100) percent = 100;
+                
+                var item = document.createElement('div');
+                item.className = 'secondary-item';
+                item.innerHTML = '<span class="secondary-name">' + char.icon + ' ' + char.name + ' · ' + char.type + '</span><span class="secondary-percent">' + percent + '%</span>';
+                secondaryMatches.appendChild(item);
+            });
+        }
+
+        function restartTest() {
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('introScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
